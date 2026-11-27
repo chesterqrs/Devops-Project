@@ -1,0 +1,13 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: taskflow
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [taskflow-staging, taskflow-production]
+  selector:
+    matchLabels: {app.kubernetes.io/name: taskflow}
+  jobLabel: app.kubernetes.io/name
+  endpoints:
+    - {port: http, path: /metrics, interval: 15s}

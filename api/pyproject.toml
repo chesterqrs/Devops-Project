@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["integration: requires a dedicated PostgreSQL test database"]
+
+[tool.coverage.run]
+source = ["service"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85

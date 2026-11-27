@@ -1,0 +1,11 @@
+**
+!api/
+!api/requirements.txt
+!api/alembic.ini
+!api/logging.json
+!api/migrations/
+!api/migrations/**
+!api/service/
+!api/service/**
+**/__pycache__
+**/*.pyc

@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: taskflow
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/chesterqrs/CI-CD-GitHub-Actions.git
+  destinations:
+    - {server: https://kubernetes.default.svc, namespace: taskflow-staging}
+    - {server: https://kubernetes.default.svc, namespace: taskflow-production}
+  namespaceResourceWhitelist:
+    - {group: "", kind: ConfigMap}
+    - {group: "", kind: Service}
+    - {group: apps, kind: Deployment}
+    - {group: apps, kind: StatefulSet}
+    - {group: operator.victoriametrics.com, kind: VMRule}

@@ -1,0 +1,47 @@
+fullnameOverride: taskflow-vm
+defaultDashboards:
+  enabled: false
+defaultRules:
+  enabled: false
+kubeApiServer: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeEtcd: {enabled: false}
+kubeProxy: {enabled: false}
+prometheus-node-exporter: {enabled: false}
+kubelet:
+  vmScrapes:
+    probes: {enabled: false}
+vmagent:
+  rbac: {namespaced: false}
+  spec:
+    selectAllByDefault: true
+    extraArgs:
+      promscrape.streamParse: "true"
+      promscrape.dropOriginalLabels: "true"
+vmalert:
+  spec: {selectAllByDefault: true}
+vmsingle:
+  spec:
+    retentionPeriod: 3d
+    storage:
+      accessModes: [ReadWriteOnce]
+      resources:
+        requests: {storage: 2Gi}
+grafana:
+  fullnameOverride: taskflow-grafana
+  admin:
+    existingSecret: taskflow-grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  sidecar:
+    dashboards: {searchNamespace: monitoring}
+    datasources: {searchNamespace: monitoring}
+defaultDatasources:
+  victoriametrics:
+    datasources:
+      - name: VictoriaMetrics
+        type: prometheus
+        access: proxy
+        uid: VictoriaMetrics
+        isDefault: true

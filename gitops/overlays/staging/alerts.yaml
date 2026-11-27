@@ -1,0 +1,29 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: taskflow
+spec:
+  groups:
+    - name: taskflow.staging
+      rules:
+        - alert: TaskflowUnavailable
+          expr: |
+            (
+              (max(up{job="taskflow",namespace="taskflow-staging"}) or vector(0))
+              * (max(taskflow_ready{job="taskflow",namespace="taskflow-staging"}) or vector(0))
+            ) == 0
+          for: 2m
+          labels: {severity: critical, environment: staging}
+          annotations:
+            summary: "Taskflow staging has no ready API replicas"
+        - alert: TaskflowHighServerErrorRate
+          expr: |
+            (
+              sum(rate(taskflow_http_requests_total{namespace="taskflow-staging",route!~"/health|/readyz",status=~"5.."}[5m]))
+              / clamp_min(sum(rate(taskflow_http_requests_total{namespace="taskflow-staging",route!~"/health|/readyz"}[5m])), 0.001)
+            ) > 0.05
+            and sum(increase(taskflow_http_requests_total{namespace="taskflow-staging",route!~"/health|/readyz"}[5m])) >= 20
+          for: 3m
+          labels: {severity: warning, environment: staging}
+          annotations:
+            summary: "Taskflow staging returns more than 5% HTTP 5xx"

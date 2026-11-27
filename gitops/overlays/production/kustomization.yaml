@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: taskflow-production
+resources: [../../base, alerts.yaml]
+replicas:
+  - name: taskflow
+    count: 2
+configMapGenerator:
+  - name: taskflow-config
+    behavior: merge
+    literals:
+      - POSTGRES_HOST=taskflow-db
+      - POSTGRES_SSLMODE=verify-full
+      - PGSSLROOTCERT=system
+images:
+  - name: taskflow
+    newName: taskflow
+    newTag: local-build

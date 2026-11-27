@@ -1,0 +1,234 @@
+{
+  "uid": "taskflow-delivery",
+  "title": "Taskflow | Delivery and reliability",
+  "schemaVersion": 39,
+  "version": 1,
+  "tags": [
+    "taskflow",
+    "devops"
+  ],
+  "editable": false,
+  "refresh": "15s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "namespace",
+        "label": "Environment",
+        "type": "custom",
+        "query": "taskflow-staging,taskflow-production",
+        "current": {
+          "text": "taskflow-staging",
+          "value": "taskflow-staging",
+          "selected": true
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "API availability",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(max(up{namespace=\"$namespace\",job=\"taskflow\"}) or vector(0)) * (max(taskflow_ready{namespace=\"$namespace\",job=\"taskflow\"}) or vector(0))",
+          "legendFormat": "Ready"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "HTTP requests",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(taskflow_http_requests_total{namespace=\"$namespace\",route!~\"/health|/readyz\"}[5m])) or vector(0)",
+          "legendFormat": "RPS"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "HTTP 4xx / 5xx",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(taskflow_http_requests_total{namespace=\"$namespace\",route!~\"/health|/readyz\",status=~\"4..\"}[5m])) or vector(0)) / clamp_min(sum(rate(taskflow_http_requests_total{namespace=\"$namespace\",route!~\"/health|/readyz\"}[5m])) or vector(0), 0.001)",
+          "legendFormat": "4xx"
+        },
+        {
+          "refId": "B",
+          "expr": "(sum(rate(taskflow_http_requests_total{namespace=\"$namespace\",route!~\"/health|/readyz\",status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(taskflow_http_requests_total{namespace=\"$namespace\",route!~\"/health|/readyz\"}[5m])) or vector(0), 0.001)",
+          "legendFormat": "5xx"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "HTTP p95 latency",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(taskflow_http_request_duration_seconds_bucket{namespace=\"$namespace\",route!~\"/health|/readyz\"}[5m])))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "API CPU cores",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"$namespace\",container=\"api\",pod=~\"taskflow-.*\"}[5m]))",
+          "legendFormat": "API"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "API memory",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(container_memory_working_set_bytes{namespace=\"$namespace\",container=\"api\",pod=~\"taskflow-.*\"})",
+          "legendFormat": "API"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "API container restarts",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_pod_container_status_restarts_total{namespace=\"$namespace\",container=\"api\",pod=~\"taskflow-.*\"})",
+          "legendFormat": "API"
+        }
+      ]
+    }
+  ]
+}

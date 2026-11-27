@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [api.yaml]
+configMapGenerator:
+  - name: taskflow-config
+    literals:
+      - POSTGRES_HOST=taskflow-db
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=taskflow
+      - POSTGRES_SSLMODE=disable

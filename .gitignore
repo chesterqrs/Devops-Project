@@ -14,3 +14,8 @@ __pycache__/
 
 # Temporary files
 *.log
+!.env.example
+.coverage
+coverage.xml
+junit.xml
+.taskflow/
