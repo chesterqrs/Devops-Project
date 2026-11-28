@@ -5,7 +5,7 @@ metadata:
   namespace: argocd
 spec:
   sourceRepos:
-    - https://github.com/chesterqrs/CI-CD-GitHub-Actions.git
+    - https://github.com/chesterqrs/Devops-Project.git
   destinations:
     - {server: https://kubernetes.default.svc, namespace: taskflow-staging}
     - {server: https://kubernetes.default.svc, namespace: taskflow-production}

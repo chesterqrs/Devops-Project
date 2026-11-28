@@ -80,7 +80,7 @@ kubectl -n taskflow-staging port-forward svc/taskflow 8081:8080
 
 ## От коммита до релиза
 
-1. **Pull request.** Основные jobs запускают Ruff, рендер манифестов, pytest с PostgreSQL, сборку и сканирование. Порог покрытия — 85%. JUnit, coverage, SBOM и результаты аудита сохраняются в [Actions](https://github.com/chesterqrs/CI-CD-GitHub-Actions/actions).
+1. **Pull request.** Основные jobs запускают Ruff, рендер манифестов, pytest с PostgreSQL, сборку и сканирование. Порог покрытия — 85%. JUnit, coverage, SBOM и результаты аудита сохраняются в [Actions](https://github.com/chesterqrs/Devops-Project/actions).
 2. **Push или ручной запуск CI на main.** После gate job публикует проверенный образ в GHCR с тегом на основе Git SHA. Второй job фиксирует digest в staging overlay. Push только с изменениями GitOps пропускает CI, а push от `GITHUB_TOKEN` не начинает новую цепочку.
 3. **Staging.** Argo CD обнаруживает Git-ревизию и синхронизирует Deployment. Init-контейнер применяет миграции, readiness открывает трафик.
 4. **Production.** Тот же digest продвигается отдельным PR. После ревью оператор выполняет ручную синхронизацию. Production ожидает внешнюю PostgreSQL по TLS.

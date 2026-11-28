@@ -36,7 +36,7 @@ docker build --provenance=false \
 
 ## Работа с GitHub
 
-1. Сверь `git remote get-url github`, опубликуй рабочую ветку в GitHub и открой PR в `main`.
+1. Сверь `git remote get-url portfolio`, опубликуй рабочую ветку в GitHub и открой PR в `main`.
 2. Проверь lint, test, build и scan, а также JUnit и SBOM. Для автоматического коммита staging правила GitHub должны позволять `GITHUB_TOKEN` записать коммит в main. Если политика запретит запись, настрой одобренный GitOps PR или отдельный GitOps-репозиторий.
 3. После merge проверь digest образа GHCR и staging overlay. Для публичного демо пакету нужен публичный доступ. Для приватного пакета подготовь read-only `imagePullSecrets`, а для приватного Git-репозитория — отдельные Argo CD credentials.
 4. Запусти `./scripts/bootstrap.sh github` после первого успешного обновления staging digest. Сверь `Synced`, `Healthy` и образ Deployment.

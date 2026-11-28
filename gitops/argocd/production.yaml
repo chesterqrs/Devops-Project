@@ -6,7 +6,7 @@ metadata:
 spec:
   project: taskflow
   source:
-    repoURL: https://github.com/chesterqrs/CI-CD-GitHub-Actions.git
+    repoURL: https://github.com/chesterqrs/Devops-Project.git
     targetRevision: main
     path: gitops/overlays/production
   destination:

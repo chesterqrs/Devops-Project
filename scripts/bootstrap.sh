@@ -67,7 +67,7 @@ from pathlib import Path
 root, demo_url = Path(sys.argv[1]), sys.argv[2]
 for file in ("project.yaml", "staging.yaml"):
     print((root / "gitops" / "argocd" / file).read_text().replace(
-        "https://github.com/chesterqrs/CI-CD-GitHub-Actions.git", demo_url
+        "https://github.com/chesterqrs/Devops-Project.git", demo_url
     ))
     print("---")
 PY
