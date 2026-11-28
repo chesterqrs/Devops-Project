@@ -2,17 +2,17 @@
 
 ## API и хранение
 
-Интерфейс использует прежние маршруты `/tasks` и поля `id`, `title`, `completed`. PostgreSQL назначает ID. SQL UPDATE инвертирует `completed` одной транзакцией, сохраняя корректность при одновременных запросах. HTTP 404 возвращается для отсутствующей задачи, 503 — когда база недоступна.
+Интерфейс использует прежние маршруты `/tasks` и поля `id`, `title`, `completed`. PostgreSQL назначает ID. SQL UPDATE инвертирует `completed` одной транзакцией, сохраняя корректность при одновременных запросах. HTTP 404 возвращается для отсутствующей задачи, 503 - когда база недоступна.
 
-Lifespan FastAPI открывает и закрывает пул. Uvicorn обрабатывает SIGTERM. `/health` проверяет HTTP-процесс, `/readyz` обращается к таблице задач. В Compose миграция запускается отдельным сервисом, в Kubernetes — init-контейнером с тем же образом, что и API. Alembic сериализует конкурирующие миграции через session-level advisory lock. Закрытие непулированного соединения освобождает блокировку.
+Lifespan FastAPI открывает и закрывает пул. Uvicorn обрабатывает SIGTERM. `/health` проверяет HTTP-процесс, `/readyz` обращается к таблице задач. В Compose миграция запускается отдельным сервисом, в Kubernetes - init-контейнером с тем же образом, что и API. Alembic сериализует конкурирующие миграции через session-level advisory lock. Закрытие непулированного соединения освобождает блокировку.
 
 Настройки БД принимаются через `DATABASE_URL` или набор переменных `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` и `POSTGRES_SSLMODE`. В Kubernetes адрес приходит из ConfigMap и пароль из Secret.
 
 ## CI и GitOps
 
-Один архив образа проходит сканирование и затем публикуется. SHA-тег связывает образ с исходниками, а digest в GitOps привязывает Deployment к содержимому. В workflow у PR read-only доступ, publish получает `packages: write`, а обновление staging — `contents: write`. Staging job проверяет актуальность исходников и публикует обычный Git-коммит. Runner не подключается к Kubernetes.
+Один архив образа проходит сканирование и затем публикуется. SHA-тег связывает образ с исходниками, а digest в GitOps привязывает Deployment к содержимому. В workflow у PR read-only доступ, publish получает `packages: write`, а обновление staging - `contents: write`. Staging job проверяет актуальность исходников и публикует обычный Git-коммит. Runner не подключается к Kubernetes.
 
-Kustomize хранит общие ресурсы в base и различия в overlays. Staging включает PostgreSQL StatefulSet и PVC. Argo CD сначала дожидается PostgreSQL в sync wave −1, затем выкатывает API. Production использует две реплики API, внешнюю БД с проверкой TLS и ручной Sync. Helm устанавливает сторонний стек мониторинга с CRD и оператором. Argo CD AppProject ограничивает приложения выбранным Git-источником, двумя namespace и конкретными типами Kubernetes-ресурсов.
+Kustomize хранит общие ресурсы в base и различия в overlays. Staging включает PostgreSQL StatefulSet и PVC. Argo CD сначала дожидается PostgreSQL в sync wave -1, затем выкатывает API. Production использует две реплики API, внешнюю БД с проверкой TLS и ручной Sync. Helm устанавливает сторонний стек мониторинга с CRD и оператором. Argo CD AppProject ограничивает приложения выбранным Git-источником, двумя namespace и конкретными типами Kubernetes-ресурсов.
 
 В local-режиме Argo CD читает отдельный демонстрационный Git-репозиторий по Smart HTTP внутри kind. Образ загружается в kind с тегом на основе Docker image ID. В github-режиме Argo CD читает GitHub, а kubelet загружает образ из GHCR по digest.
 

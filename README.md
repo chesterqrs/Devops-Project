@@ -1,10 +1,10 @@
 # Taskflow | DevOps Delivery Lab
 
-Taskflow — приложение для управления задачами и практический проект для Junior DevOps / DevOps Internship. Интерфейс создаёт, переключает и удаляет задачи. PostgreSQL сохраняет данные между перезапусками. Платформенная часть показывает, как проверенная сборка попадает в реестр, выкатывается через Argo CD и становится наблюдаемой.
+Taskflow - приложение для управления задачами и практический проект для Junior DevOps / DevOps Internship. Интерфейс создаёт, переключает и удаляет задачи. PostgreSQL сохраняет данные между перезапусками. Платформенная часть показывает, как проверенная сборка попадает в реестр, выкатывается через Argo CD и становится наблюдаемой.
 
-- **Быстрый запуск** — FastAPI, Alembic и PostgreSQL через Compose.
-- **Локальная демонстрация** — kind, Argo CD, VictoriaMetrics и Grafana. Git-источник внутри кластера позволяет проверить GitOps до публикации проекта.
-- **Перед собеседованием** — [маршрут разбора проекта по файлам](docs/architecture.md#разбор-перед-собеседованием).
+- **Быстрый запуск** - FastAPI, Alembic и PostgreSQL через Compose.
+- **Локальная демонстрация** - kind, Argo CD, VictoriaMetrics и Grafana. Git-источник внутри кластера позволяет проверить GitOps до публикации проекта.
+- **Перед собеседованием** - [маршрут разбора проекта по файлам](docs/architecture.md#разбор-перед-собеседованием).
 
 ## Архитектура
 
@@ -80,7 +80,7 @@ kubectl -n taskflow-staging port-forward svc/taskflow 8081:8080
 
 ## От коммита до релиза
 
-1. **Pull request.** Основные jobs запускают Ruff, рендер манифестов, pytest с PostgreSQL, сборку и сканирование. Порог покрытия — 85%. JUnit, coverage, SBOM и результаты аудита сохраняются в [Actions](https://github.com/chesterqrs/Devops-Project/actions).
+1. **Pull request.** Основные jobs запускают Ruff, рендер манифестов, pytest с PostgreSQL, сборку и сканирование. Порог покрытия - 85%. JUnit, coverage, SBOM и результаты аудита сохраняются в [Actions](https://github.com/chesterqrs/Devops-Project/actions).
 2. **Push или ручной запуск CI на main.** После gate job публикует проверенный образ в GHCR с тегом на основе Git SHA. Второй job фиксирует digest в staging overlay. Push только с изменениями GitOps пропускает CI, а push от `GITHUB_TOKEN` не начинает новую цепочку.
 3. **Staging.** Argo CD обнаруживает Git-ревизию и синхронизирует Deployment. Init-контейнер применяет миграции, readiness открывает трафик.
 4. **Production.** Тот же digest продвигается отдельным PR. После ревью оператор выполняет ручную синхронизацию. Production ожидает внешнюю PostgreSQL по TLS.
@@ -96,7 +96,7 @@ kubectl -n taskflow-staging get deploy taskflow \
   -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
 ```
 
-Для отката верни предыдущий digest Git-коммитом. Staging синхронизируется автоматически, production — вручную. В локальной лаборатории эквивалент — `./scripts/demo-release.sh rollback`. Миграции должны оставаться совместимыми с предыдущим образом.
+Для отката верни предыдущий digest Git-коммитом. Staging синхронизируется автоматически, production - вручную. В локальной лаборатории эквивалент - `./scripts/demo-release.sh rollback`. Миграции должны оставаться совместимыми с предыдущим образом.
 
 ### Диагностика
 
@@ -126,6 +126,6 @@ kubectl -n taskflow-staging get deploy taskflow \
 
 ## Ограничения и развитие
 
-Локальный kind одноузловой, PostgreSQL в staging работает в одном экземпляре, уведомления Alertmanager остаются в лаборатории. Для production нужны внешний PostgreSQL с резервными копиями, TLS, управление доступом и согласованный канал оповещений. Дальнейшие улучшения — тест восстановления из бэкапа, сбор JSON-логов в VictoriaLogs или Loki и отдельная GitOps-ветка для репозитория со строгой защитой main.
+Локальный kind одноузловой, PostgreSQL в staging работает в одном экземпляре, уведомления Alertmanager остаются в лаборатории. Для production нужны внешний PostgreSQL с резервными копиями, TLS, управление доступом и согласованный канал оповещений. Дальнейшие улучшения - тест восстановления из бэкапа, сбор JSON-логов в VictoriaLogs или Loki и отдельная GitOps-ветка для репозитория со строгой защитой main.
 
 [Кадры для портфолио](docs/operations.md#кадры-для-портфолио).

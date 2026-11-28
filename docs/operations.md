@@ -38,7 +38,7 @@ docker build --provenance=false \
 
 1. Сверь `git remote get-url portfolio`, опубликуй рабочую ветку в GitHub и открой PR в `main`.
 2. Проверь lint, test, build и scan, а также JUnit и SBOM. Для автоматического коммита staging правила GitHub должны позволять `GITHUB_TOKEN` записать коммит в main. Если политика запретит запись, настрой одобренный GitOps PR или отдельный GitOps-репозиторий.
-3. После merge проверь digest образа GHCR и staging overlay. Для публичного демо пакету нужен публичный доступ. Для приватного пакета подготовь read-only `imagePullSecrets`, а для приватного Git-репозитория — отдельные Argo CD credentials.
+3. После merge проверь digest образа GHCR и staging overlay. Для публичного демо пакету нужен публичный доступ. Для приватного пакета подготовь read-only `imagePullSecrets`, а для приватного Git-репозитория - отдельные Argo CD credentials.
 4. Запусти `./scripts/bootstrap.sh github` после первого успешного обновления staging digest. Сверь `Synced`, `Healthy` и образ Deployment.
 
 ### Production
@@ -79,10 +79,10 @@ uv pip compile --python-version 3.12 --generate-hashes --no-header --no-annotate
   --constraint api/requirements.txt api/requirements-dev.in -o api/requirements-dev.txt
 ```
 
-- **Pod и база** — проверь `kubectl -n taskflow-staging get pods,pvc`, логи `api`, `migrate` и StatefulSet.
-- **Scrape** — пробрось `svc/vmagent-taskflow-vm 8429:8429` в namespace monitoring и открой `/targets`. Ищи `job="taskflow"` и namespace нужного окружения.
-- **Алерты** — пробрось `svc/vmalert-taskflow-vm 8880:8080` в namespace monitoring и открой `/alerts`. Чтобы проверить недоступность на отдельном стенде, задай ноль реплик в демонстрационном Git-источнике. После проверки верни одну реплику через Git.
-- **Grafana** — запусти smoke или создай несколько задач, подожди следующий scrape и выбери staging в дашборде. CPU и память берутся из cAdvisor, рестарты — из kube-state-metrics.
+- **Pod и база** - проверь `kubectl -n taskflow-staging get pods,pvc`, логи `api`, `migrate` и StatefulSet.
+- **Scrape** - пробрось `svc/vmagent-taskflow-vm 8429:8429` в namespace monitoring и открой `/targets`. Ищи `job="taskflow"` и namespace нужного окружения.
+- **Алерты** - пробрось `svc/vmalert-taskflow-vm 8880:8080` в namespace monitoring и открой `/alerts`. Чтобы проверить недоступность на отдельном стенде, задай ноль реплик в демонстрационном Git-источнике. После проверки верни одну реплику через Git.
+- **Grafana** - запусти smoke или создай несколько задач, подожди следующий scrape и выбери staging в дашборде. CPU и память берутся из cAdvisor, рестарты - из kube-state-metrics.
 
 ## Кадры для портфолио
 
