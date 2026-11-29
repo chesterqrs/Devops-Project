@@ -4,10 +4,10 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
 
 COPY api/requirements.txt .
-# Apply Debian's PAM fix while the pinned base still contains the older packages.
+# Apply Debian security updates missing from the pinned base image.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends --only-upgrade \
-      libpam-modules libpam-modules-bin libpam-runtime libpam0g \
+      libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 \
     && rm -rf /var/lib/apt/lists/* \
     && python -m pip install --require-hashes -r requirements.txt \
     && groupadd --gid 10001 taskflow \
