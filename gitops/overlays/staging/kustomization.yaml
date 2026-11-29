@@ -4,5 +4,5 @@ namespace: taskflow-staging
 resources: [../../base, postgres.yaml, alerts.yaml]
 images:
   - name: taskflow
-    newName: taskflow
-    newTag: local-build
+    newName: ghcr.io/chesterqrs/devops-project
+    digest: sha256:50584f2a17eefbab71864099b28c1b864569c868ff7d25a354e5626f178ccd51
